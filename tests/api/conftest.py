@@ -15,10 +15,20 @@ TEST_DATABASE_URL = os.getenv(
 )
 
 
+# The fake embedder's similarity scale differs from the real model's calibrated cutoff.
+FAKE_MIN_SIMILARITY = 0.1
+
+
 @pytest.fixture(scope="session")
 def api() -> Iterator[TestClient]:
-    app = create_app(Settings(database_url=TEST_DATABASE_URL), embedder=FakeEmbedder())
-    with TestClient(app) as client:
+    settings = Settings(database_url=TEST_DATABASE_URL, min_similarity=FAKE_MIN_SIMILARITY)
+    with TestClient(create_app(settings, embedder=FakeEmbedder())) as client:
+        yield client
+
+
+@pytest.fixture(scope="session")
+def real_model_api() -> Iterator[TestClient]:
+    with TestClient(create_app(Settings(database_url=TEST_DATABASE_URL))) as client:
         yield client
 
 
