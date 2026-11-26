@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import clients, health
+from app.api import clients, documents, health
 from app.config import Settings, get_settings
 from app.db import create_db_engine, create_session_factory, init_db
 from app.embeddings import Embedder, FastEmbedEmbedder
@@ -25,6 +25,7 @@ def create_app(settings: Settings | None = None, embedder: Embedder | None = Non
     app = FastAPI(title="Nevis Search API", version="0.1.0", lifespan=lifespan)
     app.include_router(health.router)
     app.include_router(clients.router)
+    app.include_router(documents.router)
     register_error_handlers(app)
     return app
 
