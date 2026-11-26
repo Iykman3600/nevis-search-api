@@ -6,10 +6,11 @@ from fastapi import FastAPI
 from app.api import clients, health
 from app.config import Settings, get_settings
 from app.db import create_db_engine, create_session_factory, init_db
+from app.embeddings import Embedder, FastEmbedEmbedder
 from app.errors import register_error_handlers
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, embedder: Embedder | None = None) -> FastAPI:
     settings = settings or get_settings()
 
     @asynccontextmanager
@@ -17,6 +18,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         engine = create_db_engine(settings.database_url)
         init_db(engine)
         app.state.session_factory = create_session_factory(engine)
+        app.state.embedder = embedder or FastEmbedEmbedder(settings.embedding_model)
         yield
         engine.dispose()
 

@@ -8,7 +8,7 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql+psycopg://nevis:nevis@localhost:5432/nevis"
     embedding_model: str = "BAAI/bge-small-en-v1.5"
-    min_similarity: float = 0.6
+    min_similarity: float = 0.5
     max_results: int = 10
 
 

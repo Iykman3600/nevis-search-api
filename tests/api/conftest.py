@@ -8,6 +8,7 @@ from sqlalchemy import text
 from app.config import Settings
 from app.db import create_db_engine
 from app.main import create_app
+from tests.fakes import FakeEmbedder
 
 TEST_DATABASE_URL = os.getenv(
     "TEST_DATABASE_URL", "postgresql+psycopg://nevis:nevis@localhost:5432/nevis_test"
@@ -16,7 +17,7 @@ TEST_DATABASE_URL = os.getenv(
 
 @pytest.fixture(scope="session")
 def api() -> Iterator[TestClient]:
-    app = create_app(Settings(database_url=TEST_DATABASE_URL))
+    app = create_app(Settings(database_url=TEST_DATABASE_URL), embedder=FakeEmbedder())
     with TestClient(app) as client:
         yield client
 
